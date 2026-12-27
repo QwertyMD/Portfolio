@@ -1,4 +1,4 @@
-import{G as e,Gt as t,I as n,Rt as r,Vt as i,_,_t as o,en as s,gt as c,h,ht as u,k as d,tn as f}from"./stage-CtcllJHx.js";var p=`
+import{G as e,Gt as t,I as n,Rt as r,Vt as i,_,_t as o,en as s,gt as c,h,ht as u,k as d,tn as f}from"./stage-DNuN1aJG.js";var p=`
   varying vec3 vO; varying vec2 vUv; varying vec3 vEye;
   uniform vec3 uCam;
   void main(){ vUv = uv; vO = position; vEye = uCam - position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }`,m=`
