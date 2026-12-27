@@ -3,7 +3,7 @@ import { PROJECTS, WORLDS } from "@/content";
 import { linger, settle, want } from "@/engine/assets";
 import { FULLSCREEN_VERT, NOISE } from "@/engine/glsl";
 import { damp, easeInOut, lerp, smooth } from "@/engine/math";
-import { FIRST, PLANETS, STONE, later } from "@/engine/net";
+import { FIRST, PLANETS, STONE, grab, later } from "@/engine/net";
 import { TONE, disposeScene, smoothing } from "@/engine/post";
 import { breathe, warm } from "@/engine/warm";
 import { Strings, makeKite } from "./dashain/kite";
@@ -248,11 +248,14 @@ export async function createWorld({ renderer, input, hud, reduced, emit, from, s
   const idle = setTimeout(() => {
     void import("./space");
     void import("./dashain");
-    later([...FIRST.space, ...FIRST.dashain, ...PLANETS, ...["m101", "m51", "n1300"].map((n) => `space/${n}.avif`)]);
+    // The small copies are light, so they go ahead of this screen's own full
+    // pictures: either door then opens at once.
+    if (!navigator.connection?.saveData) for (const path of [...FIRST.space, ...FIRST.dashain, ...PLANETS]) if (!path.endsWith(".glb")) grab(path).catch(() => {});
+    later(["space/cassini.glb", ...["m101", "m51", "n1300"].map((n) => `space/${n}.avif`)]);
     if (input.touch) return;
     later([...["jupiter", "mars", "moon"].map((n) => `space/${n}.avif`), ...STONE.map((n) => `dashain/${n}.avif`), ...["mercury", "europa"].map((n) => `space/${n}.avif`)]);
     later(PROJECTS.map((p) => `projects/${p.id}.webp`));
-  }, 600);
+  }, 100);
 
   return {
     update(dt, t) {

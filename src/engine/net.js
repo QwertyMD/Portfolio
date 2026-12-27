@@ -69,7 +69,7 @@ function pump() {
     const path = job?.path ?? spare.shift();
     if (!path) return;
     active++;
-    const file = get(path, job ? "auto" : "low");
+    const file = get(path, "low");
     if (job) file.then(job.resolve, job.reject);
     const done = () => {
       active--;
