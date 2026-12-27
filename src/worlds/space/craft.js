@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
-import { asset } from "@/engine/assets";
+import { grab } from "@/engine/net";
 
 // Cassini, from NASA's own model. It flies dish first.
 export function makeCraft() {
@@ -23,9 +23,9 @@ export function makeCraft() {
   );
   plume.position.z = -1.5;
   ship.add(plume);
-  const ready = new GLTFLoader()
-    .setMeshoptDecoder(MeshoptDecoder)
-    .loadAsync(asset("space/cassini.glb"))
+  const ready = grab("space/cassini.glb")
+    .then((file) => file.arrayBuffer())
+    .then((data) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(data, ""))
     .then(({ scene }) => {
       const box = new THREE.Box3();
       // The long antennas would skew the size, so measure by the solid parts.
@@ -43,12 +43,14 @@ export function makeCraft() {
       hold.add(scene);
       hold.rotation.x = Math.PI / 2;
       hold.scale.setScalar(5.2 / Math.max(s.x, s.y, s.z));
-      body.add(hold);
+      return hold;
     })
     .catch((e) => console.warn("Could not load the spacecraft", e));
   return {
     ship,
+    // The model, still to be put in place with `attach`.
     ready,
+    attach: (model) => model && body.add(model),
     update(t, k) {
       jet.value = Math.max(0, k - 0.22);
       body.rotation.z = Math.sin(t * 0.21) * 0.12;

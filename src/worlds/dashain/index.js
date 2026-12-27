@@ -3,7 +3,7 @@ import { PROJECTS } from "@/content";
 import { DOWN, LEFT, RIGHT, UP } from "@/engine/input";
 import { TAU, clamp, damp, easeInOut, lerp, rng, smooth } from "@/engine/math";
 import { Post, disposeScene } from "@/engine/post";
-import { settle } from "@/engine/assets";
+import { linger, settle } from "@/engine/assets";
 import { breathe, upload, warm } from "@/engine/warm";
 import { SPAN, Strings, makeKite } from "./kite";
 import { SUN, makeLand } from "./land";
@@ -468,6 +468,7 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
   land.camera.updateProjectionMatrix();
   post.resize(s0.pw, s0.ph);
   await warm(renderer, ...post.parts());
+  await linger([...land.ready, ...terrace.ready]);
 
   return {
     update,

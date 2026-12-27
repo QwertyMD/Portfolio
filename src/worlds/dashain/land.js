@@ -21,28 +21,26 @@ const SKY = /* glsl */ `
   vec2 skyAt(vec3 d){ float a = atan(d.x, -d.z); return vec2(.364 + (a - 1.5184)/6.2831853, 1. - (1.5707963 - asin(clamp(d.y, -.09, 1.)))/1.6650); }`;
 
 async function buildMesh() {
-  const px = await pixels("dashain/height.png");
+  const px = await pixels("dashain/height.webp");
   const { width: cols, height: rows, data } = px;
-  const step = 2; // every other point; the rest cannot be told apart on screen
-  const nc = Math.floor((cols - 1) / step) + 1;
-  const nr = Math.floor((rows - 1) / step) + 1;
+  const [nc, nr] = [cols, rows];
   const ids = new Int32Array(nc * nr).fill(-1);
   const sin = new Float32Array(nc);
   const cos = new Float32Array(nc);
   for (let c = 0; c < nc; c++) {
-    const a = -SPAN + (2 * SPAN * c * step) / (cols - 1);
+    const a = -SPAN + (2 * SPAN * c) / (cols - 0.5);
     sin[c] = Math.sin(a);
     cos[c] = Math.cos(a);
   }
   let n = 0;
-  for (let r = 0; r < nr; r++) for (let c = 0; c < nc; c++) if (data[(r * step * cols + c * step) * 4 + 2] > 128) ids[r * nc + c] = n++;
+  for (let r = 0; r < nr; r++) for (let c = 0; c < nc; c++) if (data[(r * cols + c) * 4 + 2] > 128) ids[r * nc + c] = n++;
   const pos = new Float32Array(n * 3);
   for (let r = 0; r < nr; r++) {
-    const d = RINGS[r * step];
+    const d = RINGS[r];
     for (let c = 0; c < nc; c++) {
       const id = ids[r * nc + c];
       if (id < 0) continue;
-      const o = (r * step * cols + c * step) * 4;
+      const o = (r * cols + c) * 4;
       pos[id * 3] = sin[c] * d;
       pos[id * 3 + 1] = ((data[o] << 8) | data[o + 1]) / 7 - 500 - EYE;
       pos[id * 3 + 2] = -cos[c] * d;
@@ -78,8 +76,8 @@ async function buildMesh() {
 }
 
 export async function makeLand() {
-  const sky = photo("dashain/sky.webp", { repeat: true });
-  const ground = photo("dashain/ground.webp", { aniso: 16 });
+  const sky = photo("dashain/sky.avif", { repeat: true });
+  const ground = photo("dashain/ground.avif", { aniso: 16 });
   const uniforms = { uSky: { value: sky }, uGround: { value: ground }, uTime: { value: 0 }, uSun: { value: SUN }, uNoise: { value: bakedNoise() } };
   const scene = new THREE.Scene();
 
@@ -142,7 +140,7 @@ export async function makeLand() {
           c *= mix(vec3(1.32,1.20,1.02), vec3(1.42,1.38,1.36), snow);
 
           // Air: blue over distance, thicker low down, brighter towards the sun.
-          vec3 air = textureLod(uSky, skyAt(normalize(vec3(v.x, max(v.y, 0.)*.4 + .05, v.z))), 6.).rgb*1.2;
+          vec3 air = textureLod(uSky, skyAt(normalize(vec3(v.x, max(v.y, 0.)*.4 + .05, v.z))), log2(float(textureSize(uSky, 0).x)/96.)).rgb*1.2;
           float hazy = 1. - exp(-dist*(.000022 + .000030*exp(-max(alt - 1200., 0.)/1500.)));
           float s = max(dot(v, uSun), 0.);
           air += vec3(1.,.80,.55)*pow(s, 5.)*.35;

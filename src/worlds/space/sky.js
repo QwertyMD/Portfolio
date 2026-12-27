@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { photo, pixels } from "@/engine/assets";
+import { smallOf } from "@/engine/net";
 import { NOISE } from "@/engine/glsl";
 import { rng } from "@/engine/math";
 import { breathe } from "@/engine/warm";
@@ -46,9 +47,9 @@ const PLATES = {
 
 export async function makeGalaxy(id, seed, count) {
   const plate = PLATES[id];
-  const path = `space/${plate.file}.webp`;
+  const path = `space/${plate.file}.avif`;
   const map = photo(path);
-  const px = await pixels(path, 420);
+  const px = await pixels(smallOf(path), 420);
   const { width: w, height: h, data } = px;
   const size = 36;
   const tall = (size * h) / w;

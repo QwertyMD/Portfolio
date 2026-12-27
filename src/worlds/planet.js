@@ -155,12 +155,12 @@ export function makePlanet({ radius, map, bump = 0, gain = 2.6, gas = 0, flow = 
 
 // Earth earns its own shader: sea that catches the sun, cities at night, cloud
 // that shades the ground, and a sharper picture of the Himalaya.
-export function makeEarth({ radius, close = false, segments = 160 }) {
+export function makeEarth({ radius, close = false, segments = 160, hold = false }) {
   const maps = {
-    uMap: photo("space/earth.webp", { repeat: true }),
-    uCloud: photo("space/clouds.webp", { srgb: false, repeat: true }),
-    uNight: photo("space/lights.webp", { repeat: true }),
-    uPatch: close ? photo("space/himalaya.webp", { aniso: 16 }) : null,
+    uMap: photo("space/earth.avif", { repeat: true, hold }),
+    uCloud: photo("space/clouds.avif", { srgb: false, repeat: true, hold }),
+    uNight: photo("space/lights.avif", { repeat: true, hold }),
+    uPatch: close ? photo("space/himalaya.avif", { aniso: 16 }) : null,
   };
   const uniforms = {
     ...Object.fromEntries(Object.entries(maps).map(([k, value]) => [k, { value }])),
@@ -232,8 +232,18 @@ export function makeEarth({ radius, close = false, segments = 160 }) {
 // The Milky Way, photographed from Chile and the Canaries by ESO, plus a
 // scatter of sharp stars so it holds up on a big screen.
 export function makeHeavens() {
-  const map = photo("space/milkyway.webp", { repeat: true });
-  const uniforms = { uMap: { value: map }, uK: { value: 1 }, uTurn: { value: new THREE.Matrix3() } };
+  const map = photo("space/milkyway.avif", { repeat: true });
+  // The photograph's own stars are too fine for its small copy, so until the full
+  // one is in, others stand in for them.
+  const uniforms = { uMap: { value: map }, uK: { value: 1 }, uTurn: { value: new THREE.Matrix3() }, uStandIn: { value: map.improved ? 0 : 1 } };
+  void map.sharp.then(() => {
+    const from = performance.now();
+    const fade = () => {
+      uniforms.uStandIn.value = Math.max(0, 1 - (performance.now() - from) / 900);
+      if (uniforms.uStandIn.value > 0) requestAnimationFrame(fade);
+    };
+    if (map.improved && uniforms.uStandIn.value > 0) fade();
+  });
   const mesh = new THREE.Mesh(
     new THREE.BoxGeometry(2, 2, 2),
     new THREE.ShaderMaterial({
@@ -243,13 +253,16 @@ export function makeHeavens() {
       uniforms,
       vertexShader: `varying vec3 vD; void main(){ vD = position; mat4 v = viewMatrix; v[3] = vec4(0.,0.,0.,1.); gl_Position = projectionMatrix*v*vec4(position*100.,1.); }`,
       fragmentShader: /* glsl */ `
-        varying vec3 vD; uniform sampler2D uMap; uniform float uK; uniform mat3 uTurn; ${NOISE}
+        varying vec3 vD; uniform sampler2D uMap; uniform float uK, uStandIn; uniform mat3 uTurn; ${NOISE}
         float star(vec3 d, float s, float cut){ vec3 g = d*s, i = floor(g); float h = hash31(i); vec3 o = (hash33(i) - .5)*.6; float r = length(g - i - .5 - o); return step(cut, h)*exp(-r*r*150.)*(.18 + 1.9*pow(fract(h*917.), 7.)); }
+        float grain(vec2 p, float k){ vec2 i = floor(p); float h = hash21(i + 7.); float r = length(p - i - .25 - .5*hash22(i)); return exp(-r*r*k)*pow(h, 5.); }
         void main(){
           vec3 d = normalize(uTurn*vD); vec2 uv = vec2(atan(d.z, d.x)/6.2831853 + .5, asin(clamp(d.y, -1., 1.))/3.14159265 + .5);
           vec2 dx = dFdx(uv), dy = dFdy(uv); dx.x = fract(dx.x + .5) - .5; dy.x = fract(dy.x + .5) - .5;
           vec3 c = textureGrad(uMap, uv, dx, dy).rgb; c = max(c - .0035, 0.); c = pow(c, vec3(1.12))*2.1;
           float s = star(d, 130., .982) + star(d.yzx, 210., .972)*.6; float w = hash31(floor(d*130.));
+          if(uStandIn > 0.){ vec3 a = abs(d); vec2 q = a.x > a.y && a.x > a.z ? d.yz/a.x : a.y > a.z ? d.xz/a.y : d.xy/a.z;
+            c = c*(1. - .3*uStandIn) + uStandIn*(grain(q*96., 95.)*1.05 + grain(q*170. + 31., 36.)*.8 + grain(q*300. + 77., 12.)*.55)*(.26 + 7.*min(c.b, .14))*vec3(.92,.94,1.); }
           c += s*mix(vec3(.70,.82,1.), vec3(1.,.84,.66), w)*.75;
           gl_FragColor = vec4(c*uK, 1.); }`,
     }),

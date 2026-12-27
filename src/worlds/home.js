@@ -1,8 +1,9 @@
 import * as THREE from "three";
-import { WORLDS } from "@/content";
-import { prefetch, settle } from "@/engine/assets";
+import { PROJECTS, WORLDS } from "@/content";
+import { linger, settle, want } from "@/engine/assets";
 import { FULLSCREEN_VERT, NOISE } from "@/engine/glsl";
 import { damp, easeInOut, lerp, smooth } from "@/engine/math";
+import { FIRST, PLANETS, STONE, later } from "@/engine/net";
 import { TONE, disposeScene, smoothing } from "@/engine/post";
 import { breathe, warm } from "@/engine/warm";
 import { Strings, makeKite } from "./dashain/kite";
@@ -68,6 +69,10 @@ export async function createWorld({ renderer, input, hud, reduced, emit, from, s
   const strings = new Strings(flown.length + 1);
   near.add(strings.mesh);
 
+  // The most visible first.
+  const [globeMap, clouds, lights, himalaya] = earth.maps;
+  const [skyMap, ground] = land.ready;
+  want([heavens.map, himalaya, ground, clouds, globeMap, skyMap, lights]);
   await settle([heavens.map, ...earth.maps, ...land.ready]);
 
   // Each half is drawn on its own, only where it shows, then the two are joined.
@@ -238,12 +243,16 @@ export async function createWorld({ renderer, input, hud, reduced, emit, from, s
       { scene: joined, camera: flat, target: null },
     ],
   );
+  await linger([heavens.map, ...earth.maps, ...land.ready]);
   // What either door leads to, once this screen has had its share of the line.
   const idle = setTimeout(() => {
     void import("./space");
     void import("./dashain");
-    prefetch(["space/m101.webp", "space/m51.webp", "space/n1300.webp", "space/cassini.glb", ...["stacked_stone_wall", "medieval_blocks_03", "weathered_brown_planks"].flatMap((n) => ["c", "n", "a"].map((k) => `dashain/${n}_${k}.webp`))]);
-  }, 2500);
+    later([...FIRST.space, ...FIRST.dashain, ...PLANETS, ...["m101", "m51", "n1300"].map((n) => `space/${n}.avif`)]);
+    if (input.touch) return;
+    later([...["jupiter", "mars", "moon"].map((n) => `space/${n}.avif`), ...STONE.map((n) => `dashain/${n}.avif`), ...["mercury", "europa"].map((n) => `space/${n}.avif`)]);
+    later(PROJECTS.map((p) => `projects/${p.id}.webp`));
+  }, 600);
 
   return {
     update(dt, t) {
@@ -308,7 +317,7 @@ export async function createWorld({ renderer, input, hud, reduced, emit, from, s
       emit({ type: "sound", name: going ? "whoosh" : "warp" });
       const start = split;
       const end = going ? -0.04 : 1.04;
-      const ms = reduced ? 1 : 1100;
+      const ms = reduced ? 1 : 900;
       began = performance.now();
       return new Promise((resolve) => {
         const step = () => {
@@ -317,9 +326,10 @@ export async function createWorld({ renderer, input, hud, reduced, emit, from, s
           split = lerp(start, end, easeInOut(Math.min(1, k * 1.15)));
           go = reduced ? 0 : Math.min(1.3, k * k);
           uniforms.uRush.value = reduced ? 0 : Math.min(1, go) * (going ? 0.55 : 1);
-          if (k >= 1) resolve();
+          // The cover may start to close while the door is still opening.
+          if (k >= 0.6) resolve();
           // Keep moving while the cover closes.
-          if (k < 1.8) requestAnimationFrame(step);
+          if (k < 2.2) requestAnimationFrame(step);
         };
         step();
       });

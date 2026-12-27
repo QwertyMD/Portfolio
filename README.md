@@ -38,7 +38,7 @@ Add it to `PROJECTS` and `PICTURES` in `src/content.js` with a new `id`. Put its
 
 ### The mountains
 
-`public/dashain/height.png` holds elevation around the viewpoint in rings: 1200 directions by 791 distances (`dashain/rings.js`), stored as `(metres + 500) * 7` in red and green. Blue marks points that can be seen. `ground.webp` is Sentinel-2 colour with the morning sun already worked in.
+`public/dashain/height.webp` holds elevation around the viewpoint in rings: 600 directions by 396 distances (`dashain/rings.js`), stored as `(metres + 500) * 7` in red and green. Blue marks points that can be seen. `ground.avif` is Sentinel-2 colour with the morning sun already worked in.
 
 ## Credits
 
@@ -50,3 +50,10 @@ Add it to `PROJECTS` and `PICTURES` in `src/content.js` with a new `id`. Put its
 - Sky, stone and wood: [Poly Haven](https://polyhaven.com/), CC0
 - Photographs for the two private projects: StockSnap and rawpixel, CC0
 - Mona Sans and Anek Devanagari: SIL Open Font License
+
+Every `.avif` in `public/space/` and `public/dashain/` has a small copy under `small/`. A world opens with the small ones, then `engine/net.js` fetches the full ones in order of need. To replace a picture:
+
+```sh
+avifenc -q 60 picture.png public/space/name.avif
+magick picture.png -resize 1024x small.png && avifenc -q 45 small.png public/space/small/name.avif
+```

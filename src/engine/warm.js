@@ -46,10 +46,12 @@ export function texturesOf(scene) {
 
 const STRIP = 768 * 1024;
 
+// Set by the stage: where to send pictures that arrive while a world is live.
+export const live = { renderer: null, busy: () => true };
+
 // Big pictures go over in strips, a few milliseconds each, instead of all at once.
 async function uploadInStrips(renderer, tex) {
   const { width, height } = tex.image;
-  const rows = Math.max(1, Math.floor(STRIP / width));
   const mips = tex.generateMipmaps;
   // Not known to the renderer, so its pixels are read from the picture itself.
   const picture = new THREE.Texture(tex.image);
@@ -59,8 +61,9 @@ async function uploadInStrips(renderer, tex) {
   renderer.initTexture(tex);
   tex.source.dataReady = true;
   try {
-    for (let y = 0; y < height; y += rows) {
-      const end = Math.min(height, y + rows);
+    for (let y = 0, end; y < height; y = end) {
+      // Smaller helpings while the world is moving too.
+      end = Math.min(height, y + Math.max(1, Math.floor((live.busy() ? STRIP : STRIP / 3) / width)));
       region.min.set(0, y);
       region.max.set(width, end);
       // Smaller sizes are made once, after the last strip.
@@ -71,6 +74,43 @@ async function uploadInStrips(renderer, tex) {
   } finally {
     tex.generateMipmaps = mips;
   }
+}
+
+// Trade a small picture for the full one. The full one goes over out of sight,
+// then the two change places inside the renderer in one step.
+let turn = Promise.resolve();
+export function sharpen(tex, bitmap, make) {
+  turn = turn.then(async () => {
+    const { renderer } = live;
+    if (tex.gone || !renderer) return bitmap.close();
+    const known = renderer.properties;
+    if (uploadable(tex)) renderer.initTexture(tex);
+    else {
+      // The small copy never came.
+      tex.image = bitmap;
+      tex.needsUpdate = true;
+      return uploadInStrips(renderer, tex);
+    }
+    const full = make();
+    full.image = bitmap;
+    full.needsUpdate = true;
+    await uploadInStrips(renderer, full);
+    if (!tex.gone) {
+      const a = known.get(tex);
+      const b = known.get(full);
+      const old = { ...a };
+      const next = { ...b };
+      for (const k of Object.keys(a)) delete a[k];
+      for (const k of Object.keys(b)) delete b[k];
+      Object.assign(a, next);
+      Object.assign(b, old);
+      [tex.source, full.source] = [full.source, tex.source];
+      [tex.version, full.version] = [full.version, tex.version];
+    }
+    full.dispose();
+    full.image?.close?.();
+  });
+  return turn;
 }
 
 const sent = new WeakMap();
@@ -144,7 +184,7 @@ export async function warm(renderer, jobs, quads = []) {
         o.layers.mask = mask;
         under(target, () => renderer.render(scene, camera));
         o.layers.mask = 0;
-        await keepPace(renderer, 6);
+        await keepPace(renderer, 9);
       }
     } finally {
       for (const { o, mask, culled } of things) {
@@ -154,4 +194,14 @@ export async function warm(renderer, jobs, quads = []) {
     }
   }
   plane.dispose();
+}
+
+// The same for one thing that joins a world already on screen.
+export async function warmLate(renderer, thing, camera, scene, post) {
+  const before = renderer.getRenderTarget();
+  renderer.setRenderTarget(post.composer.renderTarget1);
+  const compiled = renderer.compileAsync(thing, camera, scene);
+  renderer.setRenderTarget(before);
+  await compiled;
+  await upload(renderer, texturesOf(thing));
 }

@@ -5,6 +5,7 @@ import { Input } from "./input";
 import { clamp, easeInOut } from "./math";
 import { SAMPLED, bakedNoise } from "./noise";
 import { Sound } from "./sound";
+import { live } from "./warm";
 
 const LOADERS = {
   home: () => import("@/worlds/home"),
@@ -12,7 +13,6 @@ const LOADERS = {
   dashain: () => import("@/worlds/dashain"),
 };
 
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
 
 // Owns the canvas, the loop and the current world. Every change of world passes
@@ -27,6 +27,8 @@ export class Stage {
     this.renderer.autoClear = true;
     // Asking for the log makes the browser wait for each shader in turn.
     this.renderer.debug.checkShaderErrors = import.meta.env.DEV && location.search.includes("debug");
+    live.renderer = this.renderer;
+    live.busy = () => this.cover.on;
     this.maxDpr = Math.min(devicePixelRatio || 1, matchMedia("(pointer: coarse)").matches ? 1.5 : 1.75);
     this.dpr = this.maxDpr;
     this.input = new Input(canvas);
@@ -122,7 +124,7 @@ export class Stage {
     this.cover.uniforms.uCloud.value = cloud ? 1 : 0;
     if (from) {
       if (from === "home") await this.world.expand(id, this.reduced);
-      await this.tween(from === "home" ? 520 : 700, (k) => this.setCover(easeInOut(k)));
+      await this.tween(from === "home" ? 480 : 520, (k) => this.setCover(easeInOut(k)));
     } else this.setCover(1);
 
     this.dropWorld();
@@ -151,8 +153,7 @@ export class Stage {
     // Let shaders compile and the first frames settle behind the cover.
     await nextFrame();
     await nextFrame();
-    await wait(80);
-    await this.tween(from ? 1000 : 1500, (k) => this.setCover(1 - easeInOut(k)));
+    await this.tween(from ? 750 : 1000, (k) => this.setCover(1 - easeInOut(k)));
   }
 
   dropWorld() {
@@ -215,6 +216,7 @@ export class Stage {
 
   dispose() {
     this.dead = true;
+    if (live.renderer === this.renderer) live.renderer = null;
     cancelAnimationFrame(this.raf);
     removeEventListener("resize", this.resize);
     this.dropWorld();

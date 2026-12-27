@@ -15,7 +15,7 @@ const BACK = 8.55;
 
 const stone = (name, sx, sy) => {
   const o = { repeat: true, clampY: false };
-  const maps = { map: photo(`dashain/${name}_c.webp`, o), normalMap: photo(`dashain/${name}_n.webp`, { ...o, srgb: false }), roughnessMap: photo(`dashain/${name}_a.webp`, { ...o, srgb: false }) };
+  const maps = { map: photo(`dashain/${name}_c.avif`, o), normalMap: photo(`dashain/${name}_n.avif`, { ...o, srgb: false }), roughnessMap: photo(`dashain/${name}_a.avif`, { ...o, srgb: false }) };
   Object.values(maps).forEach((t) => t.repeat.set(sx, sy));
   return { maps: Object.values(maps), material: new THREE.MeshStandardMaterial({ ...maps, metalness: 0, normalScale: new THREE.Vector2(1.2, 1.2) }) };
 };

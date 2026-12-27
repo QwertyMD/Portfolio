@@ -3,7 +3,9 @@ import { photo } from "@/engine/assets";
 import { makeEarth, makePlanet } from "../planet";
 
 // Which real world stands for which project.
-const p = (name, o) => photo(`space/${name}.webp`, { repeat: true, ...o });
+// Only small copies at first; the full picture is sent for once it is on the way.
+const WHOLE = new Set(["saturn", "neptune", "venus", "uranus"]); // small as they are
+const p = (name, o) => photo(`space/${name}.${WHOLE.has(name) ? "webp" : "avif"}`, { repeat: true, hold: true, ...o });
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // A small companion on a slow circle around the main body.
@@ -39,7 +41,7 @@ const BODIES = {
     return { b, tilt: 0.42, roll: 0.16, spin: 0.004, maps: [map, ring], wide: 1.42, name: "Saturn" };
   },
   zootopia: () => {
-    const b = makeEarth({ radius: 9.6 });
+    const b = makeEarth({ radius: 9.6, hold: true });
     return { b, tilt: 0.41, spin: 0.0016, start: 0.3, maps: b.maps, name: "Earth" };
   },
   devsphere: () => {
@@ -72,7 +74,7 @@ const BODIES = {
   "this-site": () => {
     const map = p("moon");
     const b = makePlanet({ radius: 9, map, bump: 0.026, detail: 0.3, gain: 3 });
-    const home = makeEarth({ radius: 2.6, segments: 64 });
+    const home = makeEarth({ radius: 2.6, segments: 64, hold: true });
     home.group.position.set(-34, 15, -58);
     b.group.add(home.group);
     return { b, tilt: 0.03, spin: 0.0006, start: 0.36, maps: [map, ...home.maps], extra: [(t, sun, camera) => home.update(t, sun, camera, t * 0.002 + 0.3)], name: "the Moon" };

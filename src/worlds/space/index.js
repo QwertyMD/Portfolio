@@ -4,9 +4,9 @@ import { GROUPS, PROJECTS } from "@/content";
 import { NOISE } from "@/engine/glsl";
 import { DOWN, LEFT, RIGHT, UP } from "@/engine/input";
 import { TAU, clamp, damp, easeInOut, lerp, rng, smooth } from "@/engine/math";
-import { photo, settle } from "@/engine/assets";
+import { linger, photo, settle, want as sendFor } from "@/engine/assets";
 import { Post, disposeScene } from "@/engine/post";
-import { breathe, upload, warm } from "@/engine/warm";
+import { breathe, warm, warmLate } from "@/engine/warm";
 import { makeHeavens } from "../planet";
 import { buildBody } from "./bodies";
 import { makeCraft } from "./craft";
@@ -25,7 +25,7 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
   const groups = Object.keys(GROUPS);
   const heavens = makeHeavens();
   const streaks = makeStreaks();
-  const { ship, ready: craftReady, update: updateShip } = makeCraft();
+  const { ship, ready: craftReady, attach, update: updateShip } = makeCraft();
   scene.add(heavens.mesh, streaks.lines, ship);
 
   // The craft is the one thing lit by three.js itself.
@@ -41,7 +41,7 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
 
   // Systems
   const r = rng(21);
-  const rockMap = photo("space/moon.webp", { repeat: true });
+  const rockMap = photo("space/moon.avif", { repeat: true, hold: true });
   const systems = Object.fromEntries(
     groups.map((g) => {
       const root = new THREE.Group();
@@ -117,7 +117,10 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
     }),
   );
   scene.add(map);
-  await settle(startAt >= 0 ? [heavens.map, craftReady, ...planets[startAt].maps] : [heavens.map, ...galaxies.map((g) => g.plate)]);
+  await settle(startAt >= 0 ? [heavens.map, ...planets[startAt].maps] : [heavens.map, ...galaxies.map((g) => g.plate)]);
+  // The spacecraft is often here by now. If not, it joins once it is.
+  let craft = await Promise.race([craftReady, Promise.resolve(null)]);
+  attach(craft);
 
   // Labels
   const tag = (cls, html, href) => {
@@ -131,7 +134,7 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
   galaxies.forEach((g) => {
     const names = systems[g.id].members.map((i) => PROJECTS[i].name);
     g.el = tag("galaxy-tag", `<b>${GROUPS[g.id]}</b><span>${names.length} projects</span>`, `#/space/${PROJECTS[systems[g.id].members[0]].id}`);
-    g.el.addEventListener("pointerenter", () => (g.hot = true));
+    g.el.addEventListener("pointerenter", () => ((g.hot = true), sendFor(mapsOf(systems[g.id].members))));
     g.el.addEventListener("pointerleave", () => (g.hot = false));
     g.el.addEventListener("focus", () => (g.hot = true));
     g.el.addEventListener("blur", () => (g.hot = false));
@@ -204,19 +207,7 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
     blendMs = reduced ? 0.01 : s;
   };
 
-  // One at a time, so that no frame has to carry them all.
-  let sending = Promise.resolve();
-  let closed = false;
-  function send(list) {
-    for (const i of list) {
-      for (const m of planets[i].maps) {
-        sending = sending.then(async () => {
-          await m.ready;
-          if (!closed) await upload(renderer, [m]);
-        });
-      }
-    }
-  }
+  const mapsOf = (list) => [...list].flatMap((i) => planets[i].maps);
 
   function enterSystem(id) {
     system = id;
@@ -225,7 +216,7 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
     turnSky(STARS[id][1]);
     heavens.uniforms.uK.value = 0.62;
     // Bring in the rest of this system while the visitor looks at the first.
-    send(systems[id].members);
+    sendFor([heavens.map, ...mapsOf(systems[id].members)]);
   }
 
   function turnSky(a) {
@@ -251,6 +242,7 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
 
   function placeAt(i) {
     enterSystem(PROJECTS[i].group);
+    sendFor(planets[i].maps);
     dock(i);
     ship.position.copy(planets[i].pos).add(tmp.set(planets[i].radius * 2, 0, 0));
     blend = 1;
@@ -263,6 +255,7 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
     index = i;
     trip.target = i;
     trip.t = 0;
+    sendFor(p.maps);
     trip.a.copy(ship.position);
     const ang = facing(p.pos) + 0.9;
     trip.d.set(Math.cos(ang), 0.05, Math.sin(ang)).multiplyScalar(p.radius * 1.9).add(p.pos);
@@ -595,7 +588,18 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
   for (const g of groups) systems[g].root.visible = g === system;
   map.visible = mode === "map";
   // The rest of the planets can follow while the visitor picks a galaxy.
-  if (!input.touch) send(planets.keys());
+  let closed = false;
+  if (!craft) {
+    void craftReady.then(async (model) => {
+      if (!model || closed) return;
+      craft = model;
+      await warmLate(renderer, model, camera, scene, post);
+      if (!closed) attach(model);
+    });
+  }
+  const rest = mapsOf(planets.keys());
+  if (!input.touch) for (const m of rest) void m.improve();
+  await linger([heavens.map, ...(startAt >= 0 ? planets[startAt].maps : galaxies.map((g) => g.plate))]);
 
   return {
     update,
