@@ -1,0 +1,47 @@
+/* All projects on one page. */
+.list { position: absolute; inset: 0; z-index: 30; overflow-y: auto; background: #06080d; outline: none; animation: appear .5s backwards; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .3) transparent; }
+
+/* The room takes the colours of the picture in it. The small copies are blurred and
+   dimmed already: a filter this wide is slow on weak GPUs. */
+.room { position: fixed; inset: 0; overflow: hidden; }
+.room div { position: absolute; inset: -12%; background-size: cover; background-position: center; opacity: 0; transition: opacity .9s; }
+.room div[data-active] { opacity: 1; }
+.room::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(4 6 10 / .62), rgb(4 6 10 / .18) 60%); }
+
+.index { position: relative; min-height: 100%; padding: 92px var(--pad) 56px; display: flex; flex-direction: column; justify-content: center; gap: clamp(20px, 3.4vh, 40px); }
+.entry h2 button { display: block; text-align: left; font-size: clamp(32px, min(3.9vw, 6vh), 66px); line-height: 1.14; font-weight: 550; font-stretch: 112%; letter-spacing: -.04em; opacity: .42; transition: opacity .3s; }
+.entry[data-active] h2 button { opacity: 1; }
+.entry h2 button:hover { opacity: 1; }
+.entry-more { position: absolute; right: var(--pad); top: 50%; width: min(56vw, 122vh); transform: translateY(calc(-50% + 14px)); visibility: hidden; opacity: 0; transition: opacity .3s, visibility 0s .3s; }
+.entry[data-active] .entry-more { visibility: visible; opacity: 1; transition: opacity .55s .08s; }
+.entry-more img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 16px; box-shadow: 0 40px 100px rgb(0 0 0 / .5); }
+.entry-text { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; margin-top: 22px; min-height: 104px; }
+.entry-line { font-size: 19px; line-height: 1.35; font-weight: 500; letter-spacing: -.01em; max-width: 44ch; text-wrap: pretty; }
+.entry-detail { display: none; }
+.entry-stack { margin-top: 8px; font-size: 15px; opacity: .7; }
+.entry-text .links { flex: none; }
+
+.about { position: relative; display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(32px, 7vw, 120px); padding: clamp(64px, 12vh, 140px) var(--pad) clamp(48px, 9vh, 100px); }
+.about-text { font-size: clamp(21px, 1.9vw, 30px); line-height: 1.35; font-weight: 450; letter-spacing: -.018em; max-width: 34em; }
+.about-text p { text-wrap: pretty; }
+.about-text p + p { margin-top: .8em; }
+.contact a { display: flex; justify-content: space-between; gap: 24px; padding: 13px 0; font-size: 17px; transition: opacity .2s; }
+.contact li + li { border-top: 1px solid rgb(255 255 255 / .16); }
+.contact a span:first-child { font-weight: 600; }
+.contact a span:last-child { opacity: .75; overflow-wrap: anywhere; text-align: right; }
+.contact:has(a:hover) a:not(:hover) { opacity: .5; }
+.credits { position: relative; padding: 0 var(--pad) var(--pad); font-size: 13px; line-height: 1.6; max-width: 110ch; color: rgb(255 255 255 / .66); }
+.credits ul { display: flex; flex-wrap: wrap; column-gap: 24px; }
+.credits a { text-decoration: underline; text-decoration-color: rgb(255 255 255 / .3); text-underline-offset: 3px; }
+.credits a:hover { color: #fff; }
+
+@media (max-width: 960px) {
+  .index { display: block; padding: 84px var(--pad) 24px; }
+  .entry { margin-bottom: 52px; }
+  .entry h2 button { font-size: 34px; opacity: 1; margin-bottom: 14px; pointer-events: none; }
+  .entry-more, .entry[data-active] .entry-more { position: static; width: auto; transform: none; visibility: visible; opacity: 1; }
+  .entry-text { flex-direction: column; gap: 16px; margin-top: 16px; min-height: 0; }
+  .entry-more img { border-radius: 12px; }
+  .about { grid-template-columns: 1fr; }
+  .bar { background: linear-gradient(rgb(0 0 0 / .35), transparent); }
+}

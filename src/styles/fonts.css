@@ -1,0 +1,5 @@
+/* Both faces are under the SIL Open Font License and served from here. */
+@font-face { font-family: "Mona Sans"; src: url("../fonts/mona-sans.woff2") format("woff2"); font-weight: 200 900; font-stretch: 75% 125%; font-display: swap; }
+/* Same file pinned to its widest cut, because canvas text cannot ask for a width. */
+@font-face { font-family: "Mona Wide"; src: url("../fonts/mona-sans.woff2") format("woff2"); font-weight: 200 900; font-stretch: 125%; font-display: swap; }
+@font-face { font-family: "Anek Devanagari"; src: url("../fonts/anek-deva.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
