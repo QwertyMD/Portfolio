@@ -14,6 +14,7 @@ function parse() {
   const [a = "", b = ""] = hash.replace(/^#\/?/, "").split("/");
   let route = { world: "home", project: null, list: false };
   if (a === "list") route = { world: null, project: null, list: true };
+  else if (a === "contact") route = { world: null, project: null, contact: true };
   else if (WORLDS.some((w) => w.id === a)) {
     route = { world: a, project: PROJECTS.some((p) => p.id === b) ? b : null, list: false };
   }

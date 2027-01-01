@@ -14,8 +14,10 @@ export async function breathe(budget = 6) {
 
 // The GPU has a queue of its own. Work handed over faster than it is done piles
 // up there, and the animation waits behind it, so stay at most three steps ahead.
-const pending = [];
+const pendingByRenderer = new WeakMap();
 async function keepPace(renderer, budget) {
+  const pending = pendingByRenderer.get(renderer) ?? [];
+  pendingByRenderer.set(renderer, pending);
   const gl = renderer.getContext();
   const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
   if (!fence) return breathe(budget);
@@ -170,7 +172,7 @@ export async function warm(renderer, jobs, quads = []) {
   // Draw each thing once by itself: that is when its geometry is sent over.
   for (const { scene, camera, target } of [...jobs, ...screens]) {
     // Nothing may be drawn on the page itself while the animation is on it.
-    if (!target) continue;
+    if (!target || !renderer.extensions.has("KHR_parallel_shader_compile")) continue;
     const things = [];
     scene.traverse((o) => {
       if (o.isMesh || o.isPoints || o.isLine) things.push({ o, mask: o.layers.mask, culled: o.frustumCulled });

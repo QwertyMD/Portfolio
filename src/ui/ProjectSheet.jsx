@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PICTURES, picture } from "@/content";
+import { GROUPS, PICTURES, picture, projectIndex } from "@/content";
 import Links from "./Links";
 
 const Chevron = ({ flip }) => (
@@ -18,6 +18,7 @@ export default function ProjectSheet({ project, onStep }) {
     <article className="sheet" data-open={project ? "" : undefined} inert={!project || undefined} aria-live="polite">
       <div className="sheet-body" key={p.id}>
         <img className="sheet-image" src={picture(p.id)} alt={PICTURES[p.id].alt} width="1600" height="1000" />
+        <p className="micro sheet-location">{String(projectIndex(p.id) + 1).padStart(2, "0")} / {GROUPS[p.group]} · {p.planet}</p>
         <h2 className="sheet-title">{p.name}</h2>
         <p className="sheet-line">{p.line}</p>
         <p className="sheet-stack">{p.stack.join(", ")}</p>

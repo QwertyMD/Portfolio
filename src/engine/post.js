@@ -7,11 +7,11 @@ import { FULLSCREEN_VERT, NOISE } from "./glsl";
 
 // Edge smoothing, halved for good once a machine proves too slow for it.
 export const smoothing = {
-  samples: 4,
+  samples: 2,
   // Returns false when there is nothing left to give up.
   lower() {
-    if (this.samples <= 2) return false;
-    this.samples = 2;
+    if (!this.samples) return false;
+    this.samples = 0;
     return true;
   },
 };

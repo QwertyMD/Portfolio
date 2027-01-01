@@ -5,10 +5,10 @@ import { FIRST, grab } from "@/engine/net";
 import "@/styles/fonts.css";
 import "@/styles/base.css";
 import "@/styles/list.css";
+import "@/styles/home.css";
 
 // Send for the first world's pictures now, rather than once its code is here.
-const first = /^#\/list/.test(location.hash) ? null : (location.hash.match(/^#\/(space)/)?.[1] ?? "home");
-if (first) for (const path of FIRST[first]) grab(path).catch(() => {});
+if (/^#\/space/.test(location.hash)) for (const path of FIRST.space) grab(path).catch(() => {});
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

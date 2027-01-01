@@ -3,11 +3,9 @@ import { sweep } from "./assets";
 import { FULLSCREEN_VERT, HASH } from "./glsl";
 import { Input } from "./input";
 import { clamp, easeInOut } from "./math";
-import { Sound } from "./sound";
 import { live } from "./warm";
 
 const LOADERS = {
-  home: () => import("@/worlds/home"),
   space: () => import("@/worlds/space"),
 };
 
@@ -16,7 +14,7 @@ const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
 // Owns the canvas, the loop and the current world. Every change of world passes
 // through a rush of stars, which carries on until it is built.
 export class Stage {
-  constructor(canvas, hud, { onEvent, reduced }) {
+  constructor(canvas, hud, { onEvent, reduced, sound }) {
     this.canvas = canvas;
     this.hud = hud;
     this.onEvent = onEvent;
@@ -28,15 +26,15 @@ export class Stage {
     live.renderer = this.renderer;
     live.busy = () => this.cover.on;
     this.maxDpr = Math.min(devicePixelRatio || 1, matchMedia("(pointer: coarse)").matches ? 1.5 : 1.75);
-    this.dpr = this.maxDpr;
+    // Keep the star tunnel inexpensive while the shaders compile.
+    this.dpr = Math.min(this.maxDpr, 0.55);
     this.input = new Input(canvas);
-    this.sound = new Sound();
+    this.sound = sound;
     this.world = null;
     this.worldId = null;
     this.time = 0;
     this.last = performance.now();
     this.slow = 0;
-    this.fast = 0;
     this.queue = Promise.resolve();
     this.token = 0;
     this.cover = this.makeCover();
@@ -112,8 +110,7 @@ export class Stage {
     const module = LOADERS[id]();
     this.onEvent({ type: "leaving", from, to: id });
     if (from) {
-      if (from === "home") await this.world.expand(id, this.reduced);
-      await this.tween(from === "home" ? 480 : 520, (k) => this.setCover(easeInOut(k)));
+      await this.tween(520, (k) => this.setCover(easeInOut(k)));
     } else this.setCover(1);
 
     this.dropWorld();
@@ -133,16 +130,17 @@ export class Stage {
     });
     if (this.dead) return world.dispose();
     sweep();
+    this.dpr = this.maxDpr;
+    this.resize();
     this.world = world;
     this.worldId = id;
     world.resize?.(this.size);
     this.input.endFrame();
-    this.sound.play(id);
     this.onEvent({ type: "world", id });
     // Let shaders compile and the first frames settle behind the cover.
     await nextFrame();
     await nextFrame();
-    await this.tween(from ? 750 : 1000, (k) => this.setCover(1 - easeInOut(k)));
+    await this.tween(600, (k) => this.setCover(1 - easeInOut(k)));
   }
 
   dropWorld() {
@@ -166,7 +164,7 @@ export class Stage {
   // On weak GPUs give up edge smoothing first, then resolution.
   adapt(ms) {
     if (document.hidden || this.cover.on || !this.world) return;
-    if (ms > 24) this.slow++;
+    if (ms > 24) this.slow += ms > 70 ? 6 : 1;
     else this.slow = Math.max(0, this.slow - 0.5);
     if (this.slow > 40 && this.world.ease?.()) this.slow = 0;
     else if (this.slow > 40 && this.dpr > 0.7) {
@@ -211,7 +209,8 @@ export class Stage {
     this.dropWorld();
     sweep();
     this.input.dispose();
-    this.sound.dispose();
+    this.cover.scene.children[0].geometry.dispose();
+    this.cover.scene.children[0].material.dispose();
     this.renderer.dispose();
   }
 }

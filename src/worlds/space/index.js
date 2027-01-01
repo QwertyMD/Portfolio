@@ -125,6 +125,7 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
   // Labels
   const tag = (cls, html, href) => {
     const a = document.createElement("a");
+    a.hidden = true;
     a.className = cls;
     a.innerHTML = html;
     a.href = href;
@@ -132,7 +133,8 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
     return a;
   };
   galaxies.forEach((g) => {
-    g.el = tag("galaxy-tag", `<b>${GROUPS[g.id]}</b>`, `#/space/${PROJECTS[systems[g.id].members[0]].id}`);
+    const label = { titan: "Systems", nova: "Web apps", spark: "Tools" }[g.id];
+    g.el = tag("galaxy-tag", `<b>${GROUPS[g.id]}</b><span class="micro">${label} · 0${systems[g.id].members.length}</span>`, `#/space/${PROJECTS[systems[g.id].members[0]].id}`);
     g.el.addEventListener("pointerenter", () => ((g.hot = true), sendFor(mapsOf(systems[g.id].members))));
     g.el.addEventListener("pointerleave", () => (g.hot = false));
     g.el.addEventListener("focus", () => (g.hot = true));
@@ -142,7 +144,7 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
   const nav = document.createElement("div");
   nav.className = "space-nav";
   const flyBtn = document.createElement("button");
-  flyBtn.textContent = "Take the controls";
+  flyBtn.textContent = "Fly";
   flyBtn.onclick = () => startFlying();
   const mapBtn = document.createElement("button");
   mapBtn.textContent = "Galaxy map";
@@ -274,10 +276,14 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
 
   function goTo(i) {
     if (i < 0) {
-      if (mode === "orbit" || mode === "travel") startFlying(true);
+      if (mode !== "fly" && (mode !== "leaving" || index >= 0)) toMap();
       return;
     }
-    if (index === i && (mode === "orbit" || mode === "travel")) return;
+    if (index === i && (mode === "orbit" || mode === "travel" || warp)) return;
+    if (warp) {
+      warp = null;
+      if (!system) mode = "map";
+    }
     const g = PROJECTS[i].group;
     if (g === system && mode !== "map") return travel(i);
     index = i;
@@ -288,6 +294,11 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
   function toMap() {
     index = -1;
     if (mode === "map") return;
+    if (!system) {
+      warp = null;
+      mode = "map";
+      return;
+    }
     emit({ type: "depart" });
     mode = "leaving";
     startWarp(() => {
@@ -349,9 +360,9 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
     let speedK = 0;
 
     if (mode === "map" || mode === "dive") {
-      mapYaw = damp(mapYaw, input.x * 0.16, 2.5, dt);
+      mapYaw = damp(mapYaw, reduced ? 0 : input.x * 0.10, 2.5, dt);
       const back = portrait ? 118 : clamp(60 * (1.75 / s.aspect), 58, 100);
-      want.pos.set(Math.sin(mapYaw) * back, 13 + input.y * 3, Math.cos(mapYaw) * back);
+      want.pos.set(Math.sin(mapYaw) * back, 13 + (reduced ? 0 : input.y * 2), Math.cos(mapYaw) * back);
       want.look.set(0, 0.5, 0);
       want.up.copy(UPV);
       want.fov = 44;
@@ -367,7 +378,7 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
       }
       galaxies.forEach((g) => {
         g.holder.position.copy(spots[g.id]);
-        g.points.rotation.y += dt * (g.hot ? 0.05 : 0.012);
+        if (!reduced) g.points.rotation.y += dt * (g.hot ? 0.05 : 0.012);
         g.uniforms.uNear.value = damp(g.uniforms.uNear.value, warp && mode === "dive" && PROJECTS[index].group === g.id ? 1 : 0, 3, dt);
         g.uniforms.uHot.value = damp(g.uniforms.uHot.value, g.hot ? 1 : 0, 6, dt);
         g.uniforms.uPx.value = s.ph / (2 * Math.tan((camera.fov * Math.PI) / 360));
@@ -382,7 +393,7 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
     } else ship.visible = true;
 
     if (mode === "travel") {
-      trip.t = Math.min(1, trip.t + dt / trip.dur);
+      trip.t = reduced ? 1 : Math.min(1, trip.t + dt / trip.dur);
       const e = easeInOut(trip.t);
       bezier(ship.position, trip, e);
       bezier(tmp, trip, Math.min(1, e + 0.012));
@@ -419,7 +430,7 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
       want.fov = 42;
       want.shift = portrait ? 0 : -0.19;
       want.shiftY = portrait ? 0.2 : 0.02;
-      orbit += dt * 0.13;
+      if (!reduced) orbit += dt * 0.13;
       const or = p.radius * 1.62 * (p.wide > 1.3 ? 1.55 : 1);
       tmp.set(Math.cos(orbit) * or, Math.sin(orbit * 2) * 1.2 + p.radius * 0.28, Math.sin(orbit) * or).add(p.pos);
       const k = 1 - Math.exp(-3 * dt);
@@ -484,7 +495,7 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
     let warpK = 0;
     let flash = 0;
     if (warp) {
-      warp.t += dt;
+      warp.t += reduced ? warp.dur : dt;
       const k = warp.t / warp.dur;
       if (k >= 0.5 && !warp.done) {
         warp.done = true;
@@ -546,11 +557,12 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
     });
     flyBtn.hidden = mode !== "orbit";
     mapBtn.hidden = mode === "map" || !!warp;
-    nav.style.display = portrait && mode === "orbit" ? "none" : "";
+    nav.toggleAttribute("data-orbit", mode === "orbit");
     const text =
       mode === "map" && !warp ? "Pick a galaxy" : mode === "fly" ? (input.touch ? "Drag to steer. Get close to a planet to land in its orbit." : "Steer with the mouse, hold to boost. Get close to a planet to land in its orbit.") : "";
     if (text && hint.textContent !== text) hint.textContent = text;
     hint.classList.toggle("gone", !text);
+    if (hint.ariaHidden !== String(!text)) hint.ariaHidden = String(!text);
   }
 
   const ray = new THREE.Raycaster();
@@ -596,8 +608,7 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
       if (!closed) attach(model);
     });
   }
-  const rest = mapsOf(planets.keys());
-  if (!input.touch) for (const m of rest) void m.improve();
+  // Each galaxy requests its high-resolution maps on focus or entry.
   await linger([heavens.map, ...(startAt >= 0 ? planets[startAt].maps : galaxies.map((g) => g.plate))]);
 
   return {

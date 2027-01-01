@@ -6,11 +6,6 @@ export const PROFILE = {
   alias: "Qwerty",
   role: "Frontend developer",
   place: "Itahari, Nepal",
-  about: [
-    "I'm a frontend developer from Itahari, working at Sisanitech on Sisani-EPS, a prep platform for medical entrance exams.",
-    "I study computer science at Biratnagar International College and lead the DevSphere community there: workshops, events, and the BIC Routine App we built together.",
-    "Mostly JavaScript and React. Before that I spent a long time fixing strangers' Windows installs on the Atlas Discord.",
-  ],
 };
 
 export const LINKS = [
@@ -32,6 +27,7 @@ export const PROJECTS = [
   {
     id: "winboat",
     name: "WinBoat",
+    planet: "Europa",
     group: "titan",
     line: "A full Windows desktop on Linux, sharing the computer's CPU, memory, disk and graphics card.",
     detail: "A fork of the open-source WinBoat, reworked around the desktop itself: direct FreeRDP and VNC, dynamic RAM ballooning, thin-provisioned NVMe storage, shared NVIDIA GPU via Guesthouse GPU-PV, and bidirectional clipboard.",
@@ -41,6 +37,7 @@ export const PROJECTS = [
   {
     id: "androway",
     name: "AndroWay",
+    planet: "Saturn",
     group: "titan",
     line: "Local-first Android and Linux continuity over an encrypted peer connection.",
     detail: "Mutual TLS 1.3 QR pairing with pinned device identities and mDNS discovery across a Rust and Slint desktop app and a Kotlin Jetpack Compose Android client. File transfer, clipboard sync, remote input, notifications and casting are on the way.",
@@ -49,6 +46,7 @@ export const PROJECTS = [
   {
     id: "stream-site",
     name: "OpenFlix",
+    planet: "Jupiter",
     group: "nova",
     line: "Browse and watch films and shows, like the big streaming sites.",
     detail: "Static React and Vite app powered by TMDB metadata, Firebase and third-party embed players.",
@@ -59,6 +57,7 @@ export const PROJECTS = [
   {
     id: "ridge",
     name: "Ridge",
+    planet: "Neptune",
     group: "nova",
     line: "A dark, full-screen music player with a live WebGL record you can grab to seek.",
     detail: "Catalogue from Deezer, audio via YouTube, synced lyrics from LRCLIB and offline playback for local files, backed by a Cloudflare Worker API.",
@@ -69,6 +68,7 @@ export const PROJECTS = [
   {
     id: "this-site",
     name: "This Site",
+    planet: "Moon",
     group: "nova",
     line: "The one you are in: a flight between real planets across three galaxies.",
     detail: "Uses photography from Hubble, NASA, ESO and Solar System Scope, with procedural shaders and sound synthesised in the browser.",
@@ -78,6 +78,7 @@ export const PROJECTS = [
   {
     id: "per-tab-volume",
     name: "Per-Tab Volume",
+    planet: "Uranus",
     group: "spark",
     line: "Control volume and mute per browser tab, with keyboard shortcuts.",
     detail: "Single Manifest V3 extension codebase running on Firefox, LibreWolf and Chromium, with per-tab gain, mute toggle and hotkeys.",
@@ -87,6 +88,7 @@ export const PROJECTS = [
   {
     id: "dark-mode",
     name: "Dark Mode",
+    planet: "Mars",
     group: "spark",
     line: "Compact monochrome dark mode with smart invert for any page.",
     detail: "Single Manifest V3 extension running across Firefox, LibreWolf and Chromium without breaking media or images.",
@@ -96,6 +98,7 @@ export const PROJECTS = [
   {
     id: "umbriel-config",
     name: "Umbriel Config",
+    planet: "Earth",
     group: "spark",
     line: "Wayland scrolling compositor configuration with custom GLSL shaders and a monochrome shell theme.",
     detail: "Modular TOML setup for Umbriel with custom window-sweep, shatter-move, workspace tilt-rotate and saturation shaders, Noctalia palette and Fish toggle scripts.",

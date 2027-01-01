@@ -81,10 +81,7 @@ function pump() {
 
 const small = (dir, names) => names.map((n) => smallOf(`${dir}/${n}.avif`));
 
-export const PLANETS = [...small("space", ["jupiter", "mars", "moon", "europa"]), ...["saturn", "ring", "neptune", "uranus"].map((n) => `space/${n}.webp`)];
-
 // What each world opens with.
 export const FIRST = {
-  home: [...small("space", ["milkyway", "earth", "himalaya", "clouds", "lights"])],
   space: [...small("space", ["milkyway", "m101", "m51", "n1300"]), "space/cassini.glb"],
 };
