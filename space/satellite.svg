@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 84">
+  <defs>
+    <linearGradient id="panel" x2=".25" y2="1">
+      <stop stop-color="#102443"/><stop offset=".6" stop-color="#33568c"/><stop offset="1" stop-color="#82adca"/>
+    </linearGradient>
+    <linearGradient id="metal" x2=".7" y2="1">
+      <stop stop-color="#171b21"/><stop offset=".35" stop-color="#7e776d"/><stop offset=".7" stop-color="#f5dfc9"/><stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <linearGradient id="foil" x2="1" y2=".2">
+      <stop stop-color="#372516"/><stop offset=".45" stop-color="#9b631c"/><stop offset=".8" stop-color="#edb46a"/><stop offset="1" stop-color="#fff0b4"/>
+    </linearGradient>
+    <g id="wing" stroke="#acc7eb">
+      <path fill="url(#panel)" stroke-width="1.2" d="M4 26h38v23H4z"/>
+      <path fill="none" stroke-width=".55" d="M4 32h38M4 38h38M4 44h38M10 26v23M16 26v23M29 26v23M35 26v23"/>
+      <path d="M23 26v23" stroke-width="2"/>
+      <path d="M3 49h40" stroke="#ffeac1" stroke-width="2"/>
+    </g>
+  </defs>
+  <g transform="rotate(-26 62 42)">
+    <path stroke="#b6b8bf" stroke-width="3" d="M37 37h50"/>
+    <use href="#wing"/><use href="#wing" x="78"/>
+    <path stroke="#d6dbe2" d="M58 23V5m5 17V10m5 12V1"/>
+    <path fill="url(#foil)" d="m49 19 9-5h11l6 6v34H49z"/>
+    <path fill="#151e2f" d="M49 20h8v33h-8z"/>
+    <path fill="none" stroke="#f3c581" d="m57 21 17 11-17 7 16 9m-16-1 10-22 6 20"/>
+    <path fill="url(#metal)" d="M48 20h28v5H48zm0 27h28v7H48zm-3 12q16-22 34 0Z"/>
+    <ellipse fill="#46474e" stroke="#fef3df" cx="62" cy="59" rx="17" ry="5"/>
+    <path stroke="#fef3df" fill="none" d="m49 59 13 15 13-15m-13 0v17"/>
+    <circle fill="#ff9758" cx="62" cy="74" r="3"/>
+  </g>
+</svg>
