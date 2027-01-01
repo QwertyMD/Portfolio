@@ -7,7 +7,7 @@ import "@/styles/base.css";
 import "@/styles/list.css";
 
 // Send for the first world's pictures now, rather than once its code is here.
-const first = /^#\/list/.test(location.hash) ? null : (location.hash.match(/^#\/(space|dashain)/)?.[1] ?? "home");
+const first = /^#\/list/.test(location.hash) ? null : (location.hash.match(/^#\/(space)/)?.[1] ?? "home");
 if (first) for (const path of FIRST[first]) grab(path).catch(() => {});
 
 createRoot(document.getElementById("root")).render(

@@ -1,6 +1,6 @@
 // Where a project can be opened or read.
 export default function Links({ project: p }) {
-  if (!p.live && !p.code) return <p className="links links-none">Private for now</p>;
+  if (!p.live && !p.code) return <p className="links links-none">Still forming</p>;
   return (
     <p className="links">
       {p.live && (

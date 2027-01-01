@@ -3,20 +3,18 @@ import { sweep } from "./assets";
 import { FULLSCREEN_VERT, HASH } from "./glsl";
 import { Input } from "./input";
 import { clamp, easeInOut } from "./math";
-import { SAMPLED, bakedNoise } from "./noise";
 import { Sound } from "./sound";
 import { live } from "./warm";
 
 const LOADERS = {
   home: () => import("@/worlds/home"),
   space: () => import("@/worlds/space"),
-  dashain: () => import("@/worlds/dashain"),
 };
 
 const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
 
 // Owns the canvas, the loop and the current world. Every change of world passes
-// through a rush of stars or a bank of cloud, which carries on until it is built.
+// through a rush of stars, which carries on until it is built.
 export class Stage {
   constructor(canvas, hud, { onEvent, reduced }) {
     this.canvas = canvas;
@@ -50,7 +48,7 @@ export class Stage {
   }
 
   makeCover() {
-    const uniforms = { uAspect: { value: 1 }, uMix: { value: 1 }, uCloud: { value: 0 }, uTime: { value: 0 }, uNoise: { value: bakedNoise() } };
+    const uniforms = { uAspect: { value: 1 }, uMix: { value: 1 }, uTime: { value: 0 } };
     const material = new THREE.ShaderMaterial({
       uniforms,
       transparent: true,
@@ -58,25 +56,18 @@ export class Stage {
       depthWrite: false,
       vertexShader: FULLSCREEN_VERT,
       fragmentShader: /* glsl */ `
-        uniform float uAspect, uMix, uCloud, uTime; varying vec2 vUv; ${HASH} ${SAMPLED}
+        uniform float uAspect, uMix, uTime; varying vec2 vUv; ${HASH}
         void main(){
           vec2 p = (vUv - .5)*vec2(uAspect, 1.); float d = length(p);
-          if(uCloud < .5){
-            // Stars streaming past from a point ahead
-            vec3 c = vec3(0.); float turn = atan(p.y, p.x)/6.2831853 + .5;
-            for(int i=0;i<4;i++){ float fi = float(i), n = 70. + 46.*fi; float lane = floor(turn*n); float h = hash21(vec2(lane, fi*7. + 1.)), g = hash21(vec2(lane, fi*13. + 5.));
-              float run = log(max(d, .001))*(.55 + .35*h) - uTime*(.42 + .5*g) + h*17.; float f = fract(run), id = floor(run);
-              float on = step(.45, hash21(vec2(lane + id*31., fi)));
-              float off = abs(fract(turn*n) - .5 - (g - .5)*.5)/n*6.2831853*d;
-              float w = .0007 + .0013*d; float tail = smoothstep(.0, .22, f)*smoothstep(.27, .23, f);
-              c += mix(vec3(.62,.76,1.), vec3(1.,.90,.78), g)*tail*smoothstep(w, w*.25, off)*on*smoothstep(.02, .45, d)*(.35 + h); }
-            gl_FragColor = vec4(c, smoothstep(0., 1., uMix)); return; }
-          // Fly through it: banks swell from ahead and pass, one after another.
-          float n = 0.;
-          for(int i=0;i<2;i++){ float s = uTime*.16 + float(i)*.5, k = fract(s); vec2 q = p*(2.9 - 2.3*k) + hash22(vec2(floor(s), float(i)))*40.; n += fbm(q + fbm(q*1.7)*1.1)*(1. - abs(2.*k - 1.)); }
-          float a = smoothstep(0., .42, uMix*1.5 - .5 + (n - .5)*.9 + (d - .5)*.35*(1. - uMix));
-          vec3 c = mix(vec3(.60,.71,.85), vec3(.97,.98,.99), smoothstep(.26, .66, n + p.y*.2));
-          gl_FragColor = vec4(c, max(a, smoothstep(.9, 1., uMix))); }`,
+          // Stars streaming past from a point ahead
+          vec3 c = vec3(0.); float turn = atan(p.y, p.x)/6.2831853 + .5;
+          for(int i=0;i<4;i++){ float fi = float(i), n = 70. + 46.*fi; float lane = floor(turn*n); float h = hash21(vec2(lane, fi*7. + 1.)), g = hash21(vec2(lane, fi*13. + 5.));
+            float run = log(max(d, .001))*(.55 + .35*h) - uTime*(.42 + .5*g) + h*17.; float f = fract(run), id = floor(run);
+            float on = step(.45, hash21(vec2(lane + id*31., fi)));
+            float off = abs(fract(turn*n) - .5 - (g - .5)*.5)/n*6.2831853*d;
+            float w = .0007 + .0013*d; float tail = smoothstep(.0, .22, f)*smoothstep(.27, .23, f);
+            c += mix(vec3(.62,.76,1.), vec3(1.,.90,.78), g)*tail*smoothstep(w, w*.25, off)*on*smoothstep(.02, .45, d)*(.35 + h); }
+          gl_FragColor = vec4(c, smoothstep(0., 1., uMix)); }`,
     });
     const scene = new THREE.Scene();
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
@@ -118,10 +109,8 @@ export class Stage {
       return;
     }
     const from = this.worldId;
-    const cloud = id === "dashain" || (id === "home" && from === "dashain");
     const module = LOADERS[id]();
-    this.onEvent({ type: "leaving", from, to: id, cloud });
-    this.cover.uniforms.uCloud.value = cloud ? 1 : 0;
+    this.onEvent({ type: "leaving", from, to: id });
     if (from) {
       if (from === "home") await this.world.expand(id, this.reduced);
       await this.tween(from === "home" ? 480 : 520, (k) => this.setCover(easeInOut(k)));

@@ -22,8 +22,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .bar-links { display: flex; gap: clamp(18px, 2.2vw, 34px); margin-left: auto; }
 .bar-links a { opacity: .72; transition: opacity .25s; }
 .bar-links a:hover, .bar-links a[aria-current] { opacity: 1; }
-.app[data-cloud] .bar { color: #16324f; transition-delay: .9s; }
-.app[data-cloud] .bar a, .app[data-cloud] .sound { text-shadow: none; }
 
 .sound { pointer-events: auto; display: flex; align-items: center; gap: 9px; padding: 8px 0; opacity: .72; text-shadow: 0 0 14px rgb(0 0 0 / .35); transition: opacity .25s; }
 .sound:hover, .sound[aria-pressed="true"] { opacity: 1; }
@@ -69,27 +67,18 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* Labels that live in the worlds */
 .hint { position: absolute; left: 50%; bottom: calc(var(--pad) * 1.1); transform: translateX(-50%); font-size: 16px; font-weight: 500; text-align: center; transition: opacity .5s; text-shadow: 0 0 16px rgb(0 0 0 / .6); width: max-content; max-width: 88vw; text-wrap: balance; }
 .hint.gone, .app[data-project] .hint { opacity: 0; }
-.app[data-world="dashain"] .hint { bottom: auto; top: calc(var(--pad) * .7 + 8px); }
-.planet-tag, .kite-tag { position: absolute; left: 0; top: 0; pointer-events: auto; font-size: 15px; font-weight: 550; line-height: 1; white-space: nowrap; padding: 8px; text-shadow: 0 0 10px rgb(0 0 0 / .8); }
-.planet-tag { opacity: .85; }
+.planet-tag { position: absolute; left: 0; top: 0; pointer-events: auto; font-size: 15px; font-weight: 550; line-height: 1; white-space: nowrap; padding: 8px; text-shadow: 0 0 10px rgb(0 0 0 / .8); opacity: .85; }
 .planet-tag:hover { opacity: 1; }
 .galaxy-tag { position: absolute; left: 0; top: 0; pointer-events: auto; text-align: center; padding: 10px; text-shadow: 0 0 18px rgb(0 0 0 / .8); }
 .galaxy-tag b { display: block; font-size: clamp(20px, 1.9vw, 30px); line-height: 1.1; font-weight: 600; font-stretch: 112%; letter-spacing: -.025em; }
-.galaxy-tag span { font-size: 15px; opacity: .7; }
 .space-nav { position: absolute; right: var(--pad); bottom: var(--pad); display: flex; gap: 8px; }
 .space-nav button { pointer-events: auto; height: 42px; padding: 0 20px; border-radius: 21px; font-size: 15px; font-weight: 550; background: rgb(255 255 255 / .14); transition: background .2s; }
 .space-nav button:hover { background: rgb(255 255 255 / .28); }
-.kite-tag { text-shadow: 0 0 10px rgb(10 30 60 / .75), 0 1px 2px rgb(10 30 60 / .5); }
-.kite-tag::before { content: ""; position: absolute; left: 50%; bottom: 60%; width: var(--hit); height: var(--hit); transform: translateX(-50%); }
-.shout { position: absolute; left: 0; top: 0; opacity: 0; font-family: "Anek Devanagari"; font-weight: 600; font-size: clamp(54px, 6.4vw, 108px); line-height: 1; text-shadow: 0 0 40px rgb(10 30 60 / .45); }
-.kite-count { position: absolute; right: var(--pad); bottom: var(--pad); text-align: right; font-size: 16px; font-weight: 500; text-shadow: 0 0 14px rgb(0 0 0 / .7); }
 .boost { display: none; }
 
 @media (max-width: 720px) {
   .bar-links { gap: 18px; }
-  .app[data-world="dashain"] .hint { top: 72px; }
   .hud[data-map] .hint { bottom: auto !important; top: 72px; }
-  .app[data-project] .kite-count { left: 0; right: 0; bottom: auto; top: 72px; text-align: center; }
   .sheet-image { aspect-ratio: 16 / 8; }
   .sheet-title { margin-top: 16px; font-size: 32px; }
   .sheet-line { font-size: 16px; margin-top: 8px; }

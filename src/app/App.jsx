@@ -23,7 +23,6 @@ export default function App() {
   const [busy, setBusy] = useState(true); // between worlds
   const [arrived, setArrived] = useState(null); // project the visitor has reached
   const [sound, setSound] = useState(false);
-  const [cloud, setCloud] = useState(false); // passing through cloud, not dark
   const [last, setLast] = useState("home"); // where the list goes back to
   const wanted = useRef(route);
 
@@ -47,7 +46,6 @@ export default function App() {
         onEvent(e) {
           if (e.type === "leaving") {
             setBusy(true);
-            setCloud(e.cloud);
             setArrived(null);
           }
           if (e.type === "world") {
@@ -134,7 +132,7 @@ export default function App() {
   const showSheet = !busy && live === world && project && arrived === project.id && !listOpen;
 
   return (
-    <div className="app" data-world={live ?? world} data-busy={busy || undefined} data-cloud={(busy && cloud) || undefined} data-project={showSheet ? "" : undefined} data-list={listOpen || undefined}>
+    <div className="app" data-world={live ?? world} data-busy={busy || undefined} data-project={showSheet ? "" : undefined} data-list={listOpen || undefined}>
       <canvas ref={canvas} className="stage" aria-hidden="true" />
       <div ref={hud} className="hud" inert={listOpen || undefined} />
       {busy && !listOpen && (

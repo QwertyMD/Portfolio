@@ -123,17 +123,11 @@ export class Sound {
 }
 
 const FX = {
-  whoosh: (s) => s.hiss({ dur: 1.1, gain: 0.16, from: 180, to: 2600, q: 0.7 }),
   warp: (s) => {
     s.hiss({ dur: 2.4, gain: 0.2, from: 120, to: 5200, q: 0.6 });
     s.tone({ freq: 48, to: 190, type: "sawtooth", dur: 2.2, gain: 0.05, attack: 0.6 });
   },
   arrive: (s) => [0, 7, 12].forEach((n, i) => s.tone({ freq: NOTE(57 + n), dur: 1.6, gain: 0.05, at: i * 0.09, wet: 0.8 })),
-  land: (s) => s.hiss({ dur: 0.08, gain: 0.05, from: 300, to: 120, wet: 0 }),
-  cut: (s) => {
-    s.hiss({ dur: 0.12, gain: 0.25, from: 5000, to: 1500, q: 2 });
-    [64, 67, 71, 76].forEach((n, i) => s.tone({ freq: NOTE(n), type: "triangle", dur: 0.7, gain: 0.07, at: 0.08 + i * 0.06, wet: 0.6 }));
-  },
 };
 
 function bed(s, build) {
@@ -219,18 +213,6 @@ const AMBIENCE = {
       add(sequence(s, 46, 32, (i, at) => {
         const n = { 0: 69, 6: 76, 13: 73, 22: 80 }[i];
         if (n && Math.random() > 0.25) s.tone({ freq: NOTE(n), dur: 3.5, gain: 0.02, attack: 0.5, at, wet: 1, out });
-      }));
-    }),
-  // Wind over a ridge, a far-off madal, and a bamboo flute that takes its time.
-  dashain: (s) =>
-    bed(s, (out, add) => {
-      add(loopNoise(s, out, { type: "bandpass", freq: 420, q: 0.5, gain: 0.11, lfo: 0.07, depth: 240 }));
-      add(loopNoise(s, out, { type: "bandpass", freq: 1500, q: 0.8, gain: 0.018, lfo: 0.13, depth: 700 }));
-      const tune = [74, 0, 76, 79, 0, 81, 79, 76, 0, 74, 71, 0, 74, 0, 0, 0, 69, 0, 71, 74, 0, 76, 74, 71, 0, 69, 67, 0, 69, 0, 0, 0];
-      add(sequence(s, 76, 32, (i, at, len, bar) => {
-        const n = tune[i];
-        if (n && bar % 3 === 0) s.tone({ freq: NOTE(n), dur: len * 3, gain: 0.028, attack: 0.07, at, wet: 1, out });
-        if ([0, 3, 6].includes(i % 8)) s.tone({ freq: i % 8 ? 190 : 120, to: i % 8 ? 150 : 70, dur: 0.2, gain: 0.03, at, wet: 0.6, out });
       }));
     }),
   // Low orbit: air in the cabin and a slow chord.

@@ -40,9 +40,9 @@ export function makeStreaks(count = 1100, box = 90) {
 // Hubble's own pictures, given depth: the photograph lies flat as a faint disc
 // and tens of thousands of stars, coloured from it, float above and below.
 const PLATES = {
-  solo: { file: "m101", black: 0.1, core: [0.49, 0.5], bulge: 0.13, fade: [0.72, 1], gain: 1 },
-  crew: { file: "m51", black: 0.11, core: [0.39, 0.52], bulge: 0.11, fade: [0.72, 1], gain: 1.05 },
-  small: { file: "n1300", black: 0.09, core: [0.485, 0.54], bulge: 0.12, fade: [0.7, 1], gain: 1.25 },
+  titan: { file: "m101", black: 0.1, core: [0.49, 0.5], bulge: 0.13, fade: [0.72, 1], gain: 1 },
+  nova: { file: "m51", black: 0.11, core: [0.39, 0.52], bulge: 0.11, fade: [0.72, 1], gain: 1.05 },
+  spark: { file: "n1300", black: 0.09, core: [0.485, 0.54], bulge: 0.12, fade: [0.7, 1], gain: 1.25 },
 };
 
 export async function makeGalaxy(id, seed, count) {

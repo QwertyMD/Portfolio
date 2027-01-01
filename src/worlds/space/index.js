@@ -15,7 +15,7 @@ import { makeGalaxy, makeStreaks } from "./sky";
 // Three galaxies, one per kind of project, each photographed by Hubble. Pick
 // one, warp there, then fly or jump between its planets.
 
-const STARS = { solo: ["#fff3df", 0.4], crew: ["#ffdcb4", 2.3], small: ["#eaf1ff", 4.4] };
+const STARS = { titan: ["#fff3df", 0.4], nova: ["#ffdcb4", 2.3], spark: ["#eaf1ff", 4.4] };
 const V = () => new THREE.Vector3();
 const UPV = new THREE.Vector3(0, 1, 0);
 
@@ -103,7 +103,7 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
 
   // Galaxy map
   const map = new THREE.Group();
-  const spots = { solo: V(), crew: V(), small: V() };
+  const spots = { titan: V(), nova: V(), spark: V() };
   const many = input.touch ? 14000 : 34000;
   const galaxies = await Promise.all(
     groups.map(async (g, i) => {
@@ -132,8 +132,7 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
     return a;
   };
   galaxies.forEach((g) => {
-    const names = systems[g.id].members.map((i) => PROJECTS[i].name);
-    g.el = tag("galaxy-tag", `<b>${GROUPS[g.id]}</b><span>${names.length} projects</span>`, `#/space/${PROJECTS[systems[g.id].members[0]].id}`);
+    g.el = tag("galaxy-tag", `<b>${GROUPS[g.id]}</b>`, `#/space/${PROJECTS[systems[g.id].members[0]].id}`);
     g.el.addEventListener("pointerenter", () => ((g.hot = true), sendFor(mapsOf(systems[g.id].members))));
     g.el.addEventListener("pointerleave", () => (g.hot = false));
     g.el.addEventListener("focus", () => (g.hot = true));
@@ -358,13 +357,13 @@ export async function createWorld({ renderer, input, sound, hud, reduced, emit, 
       want.fov = 44;
       want.shift = want.shiftY = 0;
       if (portrait) {
-        spots.solo.set(-3, 24, 0);
-        spots.crew.set(6, -2, -8);
-        spots.small.set(-5, -28, 4);
+        spots.titan.set(-3, 24, 0);
+        spots.nova.set(6, -2, -8);
+        spots.spark.set(-5, -28, 4);
       } else {
-        spots.solo.set(-22, 1, 0);
-        spots.crew.set(14, 14, -14);
-        spots.small.set(26, -8, 0);
+        spots.titan.set(-22, 1, 0);
+        spots.nova.set(14, 14, -14);
+        spots.spark.set(26, -8, 0);
       }
       galaxies.forEach((g) => {
         g.holder.position.copy(spots[g.id]);

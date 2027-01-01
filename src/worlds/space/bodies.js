@@ -30,38 +30,30 @@ const BODIES = {
     ];
     return { b, tilt: 0.054, spin: 0.0042, maps: [map, rock], extra: moons, name: "Jupiter" };
   },
-  "traffic-analyzer": () => {
+  "dark-mode": () => {
     const map = p("mars");
     return { b: makePlanet({ radius: 9, map, bump: 0.016, detail: 0.28, gain: 2.5, tint: "#ffe6d4", rim: "#ffb58a", rimK: 0.16, air: { color: "#e8a27c", dusk: "#6d9dff", height: 0.007, strength: 0.5 } }), tilt: 0.44, spin: 0.002, start: 0.55, maps: [map], name: "Mars" };
   },
-  "rental-fleet": () => {
+  androway: () => {
     const map = p("saturn");
     const ring = photo("space/ring.webp", { mip: true, aniso: 16 });
     const b = makePlanet({ radius: 9.4, map, gas: 1, flow: 0.6, gain: 1.25, rim: "#ffe2b0", rimK: 0.1, ring: { map: ring, inner: 1.24, outer: 2.27 }, air: { color: "#e6cf9e", height: 0.006, strength: 0.25 } });
     return { b, tilt: 0.42, roll: 0.16, spin: 0.004, maps: [map, ring], wide: 1.42, name: "Saturn" };
   },
-  zootopia: () => {
+  "umbriel-config": () => {
     const b = makeEarth({ radius: 9.6, hold: true });
     return { b, tilt: 0.41, spin: 0.0016, start: 0.3, maps: b.maps, name: "Earth" };
   },
-  devsphere: () => {
+  ridge: () => {
     const map = p("neptune");
     return { b: makePlanet({ radius: 10.5, map, gas: 1, flow: 1.4, gain: 2.1, rim: "#8fc0ff", rimK: 0.4, air: { color: "#5f9dff", height: 0.011, strength: 0.7 } }), tilt: 0.49, spin: 0.003, maps: [map], name: "Neptune" };
-  },
-  "chat-app": () => {
-    const map = p("venus");
-    return { b: makePlanet({ radius: 9.6, map, gas: 1, flow: 2.2, gain: 1.35, rim: "#fff0c8", rimK: 0.4, air: { color: "#ffe3a8", height: 0.013, strength: 0.8 } }), tilt: 0.05, spin: -0.0035, maps: [map], name: "Venus" };
   },
   // Mostly a deep sea under a shell of ice: somewhere to sail.
   winboat: () => {
     const map = p("europa");
     return { b: makePlanet({ radius: 9, map, bump: 0.01, detail: 0.16, gain: 1.7, rim: "#dfeaff", rimK: 0.1 }), tilt: 0.02, spin: 0.0008, start: 0.44, maps: [map], name: "Europa" };
   },
-  "password-manager": () => {
-    const map = p("mercury");
-    return { b: makePlanet({ radius: 8.4, map, bump: 0.02, detail: 0.35, gain: 3.2 }), tilt: 0.01, spin: 0.001, start: 0.2, maps: [map], name: "Mercury" };
-  },
-  "music-player": () => {
+  "per-tab-volume": () => {
     const map = p("uranus");
     const b = makePlanet({ radius: 10, map, gas: 1, flow: 0.5, gain: 1.15, rim: "#d6ffff", rimK: 0.3, air: { color: "#9fe8ee", height: 0.011, strength: 0.6 } });
     // Thirteen thin dark rings, standing almost upright.

@@ -80,14 +80,11 @@ function pump() {
 }
 
 const small = (dir, names) => names.map((n) => smallOf(`${dir}/${n}.avif`));
-export const STONE = ["stacked_stone_wall", "medieval_blocks_03", "weathered_brown_planks"].flatMap((n) => [`${n}_c`, `${n}_n`, `${n}_a`]);
-const LAND = ["dashain/height.webp", ...small("dashain", ["sky", "ground"])];
 
-export const PLANETS = [...small("space", ["jupiter", "mars", "moon", "mercury", "europa"]), ...["saturn", "ring", "neptune", "venus", "uranus"].map((n) => `space/${n}.webp`)];
+export const PLANETS = [...small("space", ["jupiter", "mars", "moon", "europa"]), ...["saturn", "ring", "neptune", "uranus"].map((n) => `space/${n}.webp`)];
 
 // What each world opens with.
 export const FIRST = {
-  home: [...LAND, ...small("space", ["milkyway", "earth", "himalaya", "clouds", "lights"])],
+  home: [...small("space", ["milkyway", "earth", "himalaya", "clouds", "lights"])],
   space: [...small("space", ["milkyway", "m101", "m51", "n1300"]), "space/cassini.glb"],
-  dashain: [...LAND, ...small("dashain", STONE)],
 };
