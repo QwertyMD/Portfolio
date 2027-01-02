@@ -2,7 +2,7 @@
 
 [aaryandhakal.com.np](https://aaryandhakal.com.np)
 
-Eight projects by Aaryan Dhakal. The landing page shows a sunrise over Nepal. Select the satellite for a random project, the Moon for this site's project page, or the Itahari marker for contact details.
+Nine projects by Aaryan Dhakal. The landing page shows a sunrise over Nepal. Select the satellite for a random project, the Moon for this site's project page, or the Itahari marker for contact details.
 
 | Route | View |
 | --- | --- |

@@ -53,6 +53,10 @@ const BODIES = {
     const map = p("europa");
     return { b: makePlanet({ radius: 9, map, bump: 0.01, detail: 0.16, gain: 1.7, rim: "#dfeaff", rimK: 0.1 }), tilt: 0.02, spin: 0.0008, start: 0.44, maps: [map] };
   },
+  sweep: () => {
+    const map = p("mercury");
+    return { b: makePlanet({ radius: 8.4, map, bump: 0.02, detail: 0.35, gain: 3.2 }), tilt: 0.01, spin: 0.001, start: 0.2, maps: [map] };
+  },
   "per-tab-volume": () => {
     const map = p("uranus");
     const b = makePlanet({ radius: 10, map, gas: 1, flow: 0.5, gain: 1.15, rim: "#d6ffff", rimK: 0.3, air: { color: "#9fe8ee", height: 0.011, strength: 0.6 } });

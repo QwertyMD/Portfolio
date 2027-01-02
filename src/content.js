@@ -44,6 +44,16 @@ export const PROJECTS = [
     stack: ["Rust", "Slint", "Kotlin", "Jetpack Compose"],
   },
   {
+    id: "sweep",
+    name: "Sweep",
+    planet: "Mercury",
+    group: "titan",
+    line: "Safety-first Linux application uninstaller, residual cleaner and duplicate finder.",
+    detail: "Lists launcher apps across pacman, AUR, Flatpak, Snap, apt and dnf, previews exact package removals, hunts post-uninstall XDG leftovers, cleans regenerable caches and deduplicates files with streaming BLAKE3.",
+    stack: ["Rust", "Tauri", "React", "TypeScript", "Tailwind"],
+    code: "https://github.com/QwertyMD/Sweep",
+  },
+  {
     id: "stream-site",
     name: "OpenFlix",
     planet: "Jupiter",
@@ -113,8 +123,9 @@ export const WORLDS = [
 
 // Alt text for the picture in public/projects/<id>.webp.
 export const PICTURES = {
-  winboat: { alt: "WinBoat with Windows 11 running and dials for processor, memory and storage" },
+  winboat: { alt: "WinBoat monochrome dashboard with Harbor panorama, Windows 11 status and CPU, memory and storage meters" },
   androway: { alt: "Blurred preview of AndroWay's dark continuity interface" },
+  sweep: { alt: "Sweep desktop app listing installed Linux applications with package removal preview and residual files" },
   "stream-site": { alt: "OpenFlix home page with a featured show and carousel below" },
   ridge: { alt: "Ridge dark music player with cover-tinted WebGL record and playback controls" },
   "this-site": { alt: "The opening screen showing Earth from orbit with Aaryan Dhakal across the sky" },
